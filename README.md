@@ -1,16 +1,48 @@
-# 考研数学 3D 几何可视化（网页版）
+# 考研数学 · 3D 几何与重积分可视化平台
 
-这是可发布到静态网站托管平台的单页网页，不需要本地 Python 服务或后端。
+面向考研数学（数一 / 数二 / 数三）多元微积分与空间解析几何复习的交互式三维可视化网站。基于 **Vite + Three.js + KaTeX + Tailwind CSS** 构建，支持 GitHub Pages 自动化部署。
 
-## 功能
+在线地址：<https://tanjinxuan.github.io/kaoyan-math-3d/>
 
-- 输入方程生成曲面，包括 `z=f(x,y)` 曲面和线性竖直平面（如 `x=y`）。
-- 用圆形投影域生成有界立体。
-- 粘贴完整 HTML / JavaScript 页面，在隔离预览框运行。
-- 粘贴 Python / Plotly 代码，在浏览器内通过 Pyodide 运行；支持 NumPy 和 Plotly。首次使用会从 CDN 加载运行时和绘图库，需要联网。代码在浏览器沙箱内运行，不会发送到网站服务器。
+## 核心功能
 
-## 发布到 GitHub Pages
+1. **曲面与空间交线（`曲面 / 交线`）**
+   - 支持显式曲面 `z = f(x, y)`（含定义域边界自适应二分裁剪，如上半球 `z = sqrt(4 - x^2 - y^2)` 平滑收口不报错）。
+   - 支持任意隐式曲面 `F(x, y, z) = 0`（球面、圆锥面、柱面、单叶/双叶双曲面、平面等）。
+   - 支持用分号 `;` 联立多个曲面方程（如维维安尼曲线 `x^2+y^2+z^2=4; x^2+y^2=2x`），自动计算并高亮**黄色三维空间交线**。
+   - 支持附加不等式裁剪（如 `z >= 0, x >= 0`）与实时 KaTeX 公式渲染。
 
-把本目录下的文件上传到一个 GitHub 仓库根目录，提交到 `main` 分支。仓库已包含 `.github/workflows/pages.yml`，会自动发布网页。仓库的 **Settings → Pages → Build and deployment** 需要选择 **GitHub Actions**。GitHub Pages 的公开网站在互联网上可访问；GitHub Free 需要使用公开仓库。
+2. **考研重积分有界立体（`重积分立体`）**
+   - 内置 **7 大经典考研真题立体预设**：冰淇淋体（锥面+球面）、维维安尼体（偏心圆截半球）、牟合方盖（正交双圆柱交体）、抛物面与斜面自然交界体、第一卦限四面体、抛物线与根式曲线柱截体、双抛物面橄榄体。
+   - 支持 **4 类投影域 $D_{xy}$**：圆/偏心圆极坐标域、X-型区域、Y-型区域、上下曲面自然交界域。
+   - 实时计算并展示**三重积分数值体积 $V \approx \iiint_\Omega dV$**，方便核对手算答案。
+   - **重积分动态截面与穿线演示**：支持“先二后一（水平截面 $z=z_0$ + 截面面积 $S(z)$）”与“先一后二（竖直切片 + 穿线法上下限穿入/穿出点探针）”动画演示。
 
-发布后网址一般为 `https://<GitHub用户名>.github.io/<仓库名>/`。如要在 Codex 中完成发布，需要连接 GitHub，并确认公开发布到目标仓库。
+3. **多视角投影与移动端适配**
+   - 带圆锥箭头、正负向虚实区分与数值刻度的三维坐标轴，以及曲面等高经纬网格线。
+   - 一键切换 **第一卦限默认 / Z俯视(看 $D_{xy}$) / X正向(看 YOZ) / Y正向(看 XOZ)** 视角（快捷键 `1~4`），支持高清 PNG 导出。
+   - 左右悬浮面板均支持一键收起/展开，完美适配手机与平板小屏操作。
+
+4. **浏览器内代码沙箱（`代码沙箱`）**
+   - **Python / Plotly**：基于 Pyodide (WebAssembly) 在浏览器本地运行 NumPy 与 Plotly 3D 图表，无需后端服务器。
+   - **HTML / JavaScript**：隔离沙箱运行完整 HTML / Canvas / Three.js 页面，支持内嵌与全屏沉浸预览。
+
+## 本地开发与构建
+
+```bash
+# 安装依赖
+npm install
+
+# 启动本地开发服务器
+npm run dev
+
+# 打包生产静态资源至 dist/
+npm run build
+
+# 本地预览生产构建产物
+npm run preview
+```
+
+## 自动部署（GitHub Pages）
+
+仓库内置 `.github/workflows/pages.yml`：每次推送到 `main` 分支时，GitHub Actions 会自动执行 `npm ci && npm run build` 并将 `dist/` 发布至 GitHub Pages（需在仓库 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**）。
